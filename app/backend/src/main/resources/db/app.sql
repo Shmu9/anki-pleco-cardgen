@@ -110,3 +110,28 @@ CREATE TABLE IF NOT EXISTS user_standard_definition_preferences (
 CREATE INDEX IF NOT EXISTS idx_user_standard_definition_preferences_lookup
     ON user_standard_definition_preferences(user_id, component_glyph)
     WHERE use_in_mnemonics;
+
+CREATE TABLE IF NOT EXISTS mnemonic_generation_runs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    glyph TEXT NOT NULL CHECK (glyph <> ''),
+    target_meaning TEXT,
+    structure_template_id TEXT NOT NULL,
+    source_type TEXT NOT NULL DEFAULT 'synthetic_llm'
+        CHECK (source_type IN ('synthetic_llm', 'sourced')),
+    synthetic BOOLEAN NOT NULL DEFAULT true,
+    status TEXT NOT NULL DEFAULT 'completed'
+        CHECK (status IN ('completed', 'failed')),
+    model_name TEXT,
+    model_version TEXT,
+    prompt TEXT NOT NULL,
+    input_snapshot JSONB NOT NULL,
+    generated_mnemonic TEXT,
+    edited_mnemonic TEXT,
+    error_message TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_mnemonic_generation_runs_user_glyph
+    ON mnemonic_generation_runs(user_id, glyph, created_at DESC);

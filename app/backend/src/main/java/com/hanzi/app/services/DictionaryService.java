@@ -24,4 +24,8 @@ public final class DictionaryService {
     public Map<String, Object> characterDetail(String key) throws SQLException {
         return glyphStore.entry(key);
     }
+
+    public Map<String, Object> mnemonicEntry(String key) throws SQLException {
+        return glyphStore.mnemonicEntry(key);
+    }
 }

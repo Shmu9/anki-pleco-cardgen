@@ -59,7 +59,7 @@ public final class HanziCardgenServer {
         ApiRoutes apiRoutes = new ApiRoutes(
                 dictionary,
                 new FlashcardService(),
-                new MnemonicService(),
+                new MnemonicService(dictionary, config.appDbUrl(), config.appDbUser(), config.appDbPassword()),
                 new AnkiSyncService(),
                 new PreferenceService(config.appDbUrl(), config.appDbUser(), config.appDbPassword()),
                 new AuthService(config.appDbUrl(), config.appDbUser(), config.appDbPassword()));

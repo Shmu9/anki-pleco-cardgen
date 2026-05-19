@@ -140,9 +140,19 @@ public final class GlyphStore {
 		return mapOf(
 				"entry", root,
 				"decomposition_tree", tree,
-				"base_components_with_definition", baseComponentsWithDefinition(root),
+				"base_components_with_definition", nearestDefinedComponents(root),
 				"base_components", baseComponentsFromTree(tree),
 				"referenced_by", referencedBy);
+	}
+
+	public Map<String, Object> mnemonicEntry(String key) throws SQLException {
+		Map<String, Object> root = findGlyph(key);
+		if (root == null) {
+			return null;
+		}
+		return mapOf(
+				"entry", root,
+				"base_components_with_definition", nearestDefinedComponents(root));
 	}
 
 	private Connection connect() throws SQLException {
@@ -187,7 +197,7 @@ public final class GlyphStore {
 		return queryRows(sql, List.of("%\"" + glyph + "\"%"));
 	}
 
-	private List<Map<String, Object>> baseComponentsWithDefinition(Map<String, Object> root) throws SQLException {
+	private List<Map<String, Object>> nearestDefinedComponents(Map<String, Object> root) throws SQLException {
 		String sql = """
 				SELECT
 					summary.component_glyph AS glyph,

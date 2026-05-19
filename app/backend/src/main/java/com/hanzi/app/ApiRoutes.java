@@ -7,6 +7,7 @@ import com.hanzi.app.services.AuthService.AuthException;
 import com.hanzi.app.services.DictionaryService;
 import com.hanzi.app.services.FlashcardService;
 import com.hanzi.app.services.MnemonicService;
+import com.hanzi.app.services.MnemonicService.MnemonicException;
 import com.hanzi.app.services.PreferenceService;
 import com.hanzi.app.services.PreferenceService.PreferenceException;
 import com.hanzi.app.utils.HttpHelper;
@@ -83,7 +84,7 @@ public final class ApiRoutes {
         }
 
         if (path.startsWith("/api/mnemonics")) {
-            sendStub(exchange, mnemonics.notImplemented(operation(method, path)));
+            handleMnemonics(exchange, method, path);
             return;
         }
 
@@ -204,6 +205,41 @@ public final class ApiRoutes {
         }
     }
 
+    private void handleMnemonics(HttpExchange exchange, String method, String path)
+            throws IOException, SQLException {
+        try {
+            AuthService.SessionContext session = auth.requireSession(HttpHelper.bearerToken(exchange));
+
+            if (isGet(method, path, "/api/mnemonics/templates")) {
+                HttpHelper.sendJson(exchange, 200, mnemonics.templates());
+                return;
+            }
+
+            if ("POST".equals(method) && "/api/mnemonics/generate".equals(path)) {
+                HttpHelper.sendJson(exchange, 201, mnemonics.generate(session, HttpHelper.readJsonObject(exchange)));
+                return;
+            }
+
+            if ("GET".equals(method) && path.startsWith("/api/mnemonics/runs/")) {
+                String runId = HttpHelper.decodePath(path.substring("/api/mnemonics/runs/".length()));
+                HttpHelper.sendJson(exchange, 200, mnemonics.run(session, runId));
+                return;
+            }
+
+            if ("PATCH".equals(method) && path.startsWith("/api/mnemonics/runs/")) {
+                String runId = HttpHelper.decodePath(path.substring("/api/mnemonics/runs/".length()));
+                HttpHelper.sendJson(exchange, 200, mnemonics.updateRun(session, runId, HttpHelper.readJsonObject(exchange)));
+                return;
+            }
+
+            sendStub(exchange, mnemonics.notImplemented(operation(method, path)));
+        } catch (AuthException ex) {
+            HttpHelper.sendJson(exchange, ex.status(), Map.of("error", ex.getMessage()));
+        } catch (MnemonicException ex) {
+            HttpHelper.sendJson(exchange, ex.status(), Map.of("error", ex.getMessage()));
+        }
+    }
+
     private Map<String, Object> healthPayload() {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("ok", true);
@@ -211,10 +247,10 @@ public final class ApiRoutes {
         payload.put("implemented_services", Map.of(
                 "explore", true,
                 "character_detail", true,
+                "mnemonic_generation", true,
                 "auth", auth.isConfigured()));
         payload.put("scaffolded_services", Map.of(
                 "flashcard_creation", true,
-                "mnemonic_generation", true,
                 "anki_sync", true,
                 "preferences", true,
                 "auth", !auth.isConfigured()));

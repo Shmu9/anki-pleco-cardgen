@@ -42,7 +42,9 @@ public class AuthServiceIntegTest {
     private static final AppConfig DEFAULT_APP_CONFIG = AppConfig.parse(new String[0]);
 
     private HttpServer server;
+    private HttpServer ollamaServer;
     private URI baseUri;
+    private URI ollamaUri;
     private AuthService auth;
     private final List<String> createdUserIds = new ArrayList<>();
 
@@ -56,11 +58,20 @@ public class AuthServiceIntegTest {
                 firstEnv("HANZI_INTEG_DB_USER", "HANZI_APP_DB_USER", "PGUSER"),
                 firstEnv("HANZI_INTEG_DB_PASSWORD", "HANZI_APP_DB_PASSWORD", "PGPASSWORD"),
                 new AuthSettings(Duration.ofSeconds(2), Duration.ofSeconds(4)));
+        startFakeOllama();
 
+        DictionaryService dictionary = new DictionaryService(new GlyphStore(DEFAULT_APP_CONFIG.dbPath()));
         ApiRoutes routes = new ApiRoutes(
-                new DictionaryService(new GlyphStore(DEFAULT_APP_CONFIG.dbPath())),
+                dictionary,
                 new FlashcardService(),
-                new MnemonicService(),
+                new MnemonicService(
+                        dictionary,
+                        dbUrl(),
+                        firstEnv("HANZI_INTEG_DB_USER", "HANZI_APP_DB_USER", "PGUSER"),
+                        firstEnv("HANZI_INTEG_DB_PASSWORD", "HANZI_APP_DB_PASSWORD", "PGPASSWORD"),
+                        "test-model",
+                        ollamaUri.toString(),
+                        128),
                 new AnkiSyncService(),
                 new PreferenceService(
                         dbUrl(),
@@ -90,6 +101,9 @@ public class AuthServiceIntegTest {
         cleanupCreatedUsers();
         if (server != null) {
             server.stop(0);
+        }
+        if (ollamaServer != null) {
+            ollamaServer.stop(0);
         }
     }
 
@@ -218,6 +232,45 @@ public class AuthServiceIntegTest {
         assertEquals("漢", entry.get("glyph"));
     }
 
+    @Test
+    public void activeSessionCanGenerateAndEditMnemonicRun() throws Exception {
+        RegisteredUser registered = registerUniqueUser();
+        JsonResponse preferences = putJson("/api/preferences/radicals/%E5%A5%B3", Map.of(
+                "useStandardDefinitionInMnemonics", false,
+                "definitions", List.of(Map.of("meaning", "person", "useInMnemonics", true))
+        ), registered.token());
+        assertEquals(200, preferences.status());
+
+        JsonResponse templates = getJson("/api/mnemonics/templates", registered.token());
+        assertEquals(200, templates.status());
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> templateRows = (List<Map<String, Object>>) templates.body().get("templates");
+        assertFalse(templateRows.isEmpty());
+
+        JsonResponse generated = postJson("/api/mnemonics/generate",
+                Map.of("glyph", "好", "templateId", "scene"), registered.token());
+
+        assertEquals(201, generated.status());
+        assertEquals("好", generated.body().get("glyph"));
+        assertEquals("scene", generated.body().get("structureTemplateId"));
+        assertEquals(true, generated.body().get("synthetic"));
+        assertEquals("completed", generated.body().get("status"));
+        assertEquals("A *woman* (女) and a *child* (子) are **good** and pure.", generated.body().get("mnemonicText"));
+        assertTrue(generated.body().containsKey("prompt"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> snapshot = (Map<String, Object>) generated.body().get("inputSnapshot");
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> components = (List<Map<String, Object>>) snapshot.get("components");
+        assertTrue(components.stream().anyMatch(component -> "女".equals(component.get("glyph")) && Boolean.TRUE.equals(component.get("usedUserMeanings"))));
+
+        JsonResponse edited = patchJson("/api/mnemonics/runs/" + generated.body().get("id"),
+                Map.of("mnemonicText", "Edited **good** mnemonic."), registered.token());
+
+        assertEquals(200, edited.status());
+        assertEquals("Edited **good** mnemonic.", edited.body().get("mnemonicText"));
+        assertEquals("Edited **good** mnemonic.", edited.body().get("editedMnemonic"));
+    }
+
     private RegisteredUser registerUniqueUser() throws Exception {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 12).toLowerCase(Locale.ROOT);
         Map<String, String> payload = Map.of(
@@ -287,6 +340,21 @@ public class AuthServiceIntegTest {
     private JsonResponse send(HttpRequest request) throws Exception {
         HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
         return new JsonResponse(response.statusCode(), MAPPER.readValue(response.body(), JSON_OBJECT));
+    }
+
+    private void startFakeOllama() throws IOException {
+        ollamaServer = HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        ollamaServer.createContext("/api/generate", exchange -> {
+            try {
+                HttpHelper.sendJson(exchange, 200, Map.of(
+                        "response", "Mnemonic: A *woman* (女) and a *child* (子) are **good** and pure."));
+            } finally {
+                exchange.close();
+            }
+        });
+        ollamaServer.setExecutor(Executors.newCachedThreadPool());
+        ollamaServer.start();
+        ollamaUri = URI.create("http://127.0.0.1:" + ollamaServer.getAddress().getPort());
     }
 
     private void expireIdleSession(String userId) throws Exception {
