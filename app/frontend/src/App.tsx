@@ -15,6 +15,7 @@ import { CharacterDetailPage } from "./pages/CharacterDetailPage";
 import { CreatePage } from "./pages/CreatePage";
 import { ExplorePage } from "./pages/ExplorePage";
 import { HomePage } from "./pages/HomePage";
+import { MnemonicsPage } from "./pages/MnemonicsPage";
 import { PreferencesPage } from "./pages/PreferencesPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SignInPage } from "./pages/SignInPage";
@@ -288,6 +289,17 @@ export default function App() {
         [setRoute],
     );
 
+    const openMnemonicsPage = useCallback(
+        (glyph?: string) => {
+            if (glyph) {
+                setDetailLookup(glyph);
+                setSelectedGlyph(glyph);
+            }
+            setRoute({ page: "mnemonics", glyph });
+        },
+        [setRoute],
+    );
+
     const openGlyphDefinitions = useCallback(
         (glyph: string) => {
             setRoute({ page: "preferences", section: "glyphs-definitions", glyph });
@@ -530,6 +542,7 @@ export default function App() {
                     onToggleRaw={() => setRawVisible((visible) => !visible)}
                     onOpenDetail={openCharacterDetail}
                     onCreateCard={openCreatePage}
+                    onCreateMnemonic={openMnemonicsPage}
                     onOpenGlyphDefinitions={openGlyphDefinitions}
                 />
             ) : null}
@@ -545,11 +558,22 @@ export default function App() {
                     onToggleRaw={() => setRawVisible((visible) => !visible)}
                     onOpenDetail={openCharacterDetail}
                     onCreateCard={openCreatePage}
+                    onCreateMnemonic={openMnemonicsPage}
                     onOpenGlyphDefinitions={openGlyphDefinitions}
                 />
             ) : null}
 
             {route.page === "create" ? <CreatePage selectedGlyph={route.glyph ?? selectedGlyph ?? ""} onOpenExplorer={() => setRoute({ page: "explore" })} /> : null}
+
+            {route.page === "mnemonics" ? (
+                <MnemonicsPage
+                    user={authUser}
+                    token={authToken}
+                    selectedGlyph={route.glyph ?? selectedGlyph ?? ""}
+                    onSignIn={() => setRoute({ page: "auth" })}
+                    onOpenGlyphDefinitions={openGlyphDefinitions}
+                />
+            ) : null}
 
             {route.page === "preferences" ? (
                 <PreferencesPage

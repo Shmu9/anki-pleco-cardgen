@@ -18,6 +18,7 @@ interface ExplorePageProps {
     onToggleRaw: () => void;
     onOpenDetail: (glyph: string) => void;
     onCreateCard: (glyph?: string) => void;
+    onCreateMnemonic: (glyph?: string) => void;
     onOpenGlyphDefinitions: (glyph: string) => void;
 }
 
@@ -37,6 +38,7 @@ export function ExplorePage({
     onToggleRaw,
     onOpenDetail,
     onCreateCard,
+    onCreateMnemonic,
     onOpenGlyphDefinitions,
 }: ExplorePageProps) {
     return (
@@ -61,6 +63,7 @@ export function ExplorePage({
                 onSelectGlyph={onSelectGlyph}
                 onOpenDetail={onOpenDetail}
                 onCreateCard={onCreateCard}
+                onCreateMnemonic={onCreateMnemonic}
                 onOpenGlyphDefinitions={onOpenGlyphDefinitions}
             />
         </main>

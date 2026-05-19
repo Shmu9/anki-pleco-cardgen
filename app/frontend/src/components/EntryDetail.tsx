@@ -9,6 +9,7 @@ interface EntryDetailProps {
     onSelectGlyph: (glyph: string) => void;
     onOpenDetail?: (glyph: string) => void;
     onCreateCard?: (glyph: string) => void;
+    onCreateMnemonic?: (glyph: string) => void;
     onOpenGlyphDefinitions?: (glyph: string) => void;
 }
 
@@ -19,6 +20,7 @@ export function EntryDetail({
     onSelectGlyph,
     onOpenDetail,
     onCreateCard,
+    onCreateMnemonic,
     onOpenGlyphDefinitions,
 }: EntryDetailProps) {
     if (!payload) {
@@ -65,6 +67,11 @@ export function EntryDetail({
                             {entry.glyph && onOpenDetail ? (
                                 <button className="secondary-button" type="button" onClick={() => onOpenDetail(entry.glyph!)}>
                                     Detail
+                                </button>
+                            ) : null}
+                            {entry.glyph && onCreateMnemonic ? (
+                                <button className="secondary-button" type="button" onClick={() => onCreateMnemonic(entry.glyph!)}>
+                                    Create mnemonic
                                 </button>
                             ) : null}
                             {entry.glyph && onCreateCard ? (

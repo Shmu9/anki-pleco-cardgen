@@ -113,6 +113,53 @@ export interface PreferenceOverviewResponse {
     standardDefinitionPreferences: StandardDefinitionPreference[];
 }
 
+export interface MnemonicTemplate {
+    id: string;
+    name: string;
+    promptInstruction: string;
+}
+
+export interface MnemonicTemplatesResponse {
+    templates: MnemonicTemplate[];
+}
+
+export interface MnemonicRun {
+    id: string;
+    glyph: string;
+    targetMeaning: Nullable<string>;
+    structureTemplateId: string;
+    sourceType: string;
+    synthetic: boolean;
+    status: "completed" | "failed";
+    modelName: Nullable<string>;
+    modelVersion: Nullable<string>;
+    prompt: string;
+    inputSnapshot: {
+        glyph?: string;
+        targetMeaning?: Nullable<string>;
+        sourceContentAvailable?: boolean;
+        components?: Array<{
+            glyph: string;
+            token: Nullable<string>;
+            position: number;
+            depth: number;
+            meanings: Array<{
+                meaning: string;
+                source: string;
+                preferenceId: Nullable<string>;
+            }>;
+            usedStandardDefinition: boolean;
+            usedUserMeanings: boolean;
+        }>;
+    };
+    generatedMnemonic: Nullable<string>;
+    editedMnemonic: Nullable<string>;
+    mnemonicText: Nullable<string>;
+    errorMessage: Nullable<string>;
+    createdAt: string;
+    updatedAt: string;
+}
+
 export interface SearchFilters {
     q: string;
     hsk: string;

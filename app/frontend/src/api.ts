@@ -3,6 +3,8 @@ import type {
     ComponentMeaningResponse,
     EntryResponse,
     MetadataResponse,
+    MnemonicRun,
+    MnemonicTemplatesResponse,
     PreferenceOverviewResponse,
     SearchFilters,
     SearchResponse,
@@ -162,4 +164,16 @@ export function getSession(token?: string): Promise<AuthResponse> {
 
 export function signOut(token?: string): Promise<AuthResponse> {
     return sendJson<AuthResponse>("/api/auth/sign-out", {}, token);
+}
+
+export function getMnemonicTemplates(token?: string): Promise<MnemonicTemplatesResponse> {
+    return getJsonWithAuth<MnemonicTemplatesResponse>("/api/mnemonics/templates", token);
+}
+
+export function generateMnemonic(input: { glyph: string; templateId: string }, token?: string): Promise<MnemonicRun> {
+    return sendJson<MnemonicRun>("/api/mnemonics/generate", input, token);
+}
+
+export function updateMnemonicRun(runId: string, mnemonicText: string, token?: string): Promise<MnemonicRun> {
+    return sendJson<MnemonicRun>(`/api/mnemonics/runs/${encodeURIComponent(runId)}`, { mnemonicText }, token, "PATCH");
 }

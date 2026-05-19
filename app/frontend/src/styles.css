@@ -937,7 +937,7 @@ h3 {
 }
 
 .feature-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .workflow-card {
@@ -994,6 +994,154 @@ h3 {
 .auth-layout {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
+}
+
+.mnemonic-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.mnemonic-control-panel,
+.mnemonic-snapshot-panel {
+  grid-column: 1;
+}
+
+.mnemonic-editor-panel {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  gap: 14px;
+}
+
+.mnemonic-editor-panel textarea {
+  min-height: 300px;
+}
+
+.mnemonic-markdown-preview {
+  display: grid;
+  gap: 10px;
+  min-height: 96px;
+  padding: 14px;
+  border: 1px solid #b6d4c7;
+  border-radius: 8px;
+  background: #eef7f1;
+  line-height: 1.55;
+}
+
+.mnemonic-markdown-preview p {
+  overflow-wrap: anywhere;
+}
+
+.mnemonic-markdown-preview strong {
+  color: var(--green);
+}
+
+.mnemonic-markdown-preview em {
+  color: var(--red);
+}
+
+.mnemonic-input-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.45fr) minmax(180px, 1fr);
+  gap: 12px;
+}
+
+.glyph-input-field input {
+  font-family: "PingFang SC", "Noto Serif CJK SC", "Songti SC", serif;
+  font-size: 28px;
+}
+
+.mnemonic-meta-row,
+.status-pill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mnemonic-meta-row span,
+.status-pill {
+  min-height: 28px;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fbfaf7;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.status-pill {
+  display: inline-flex;
+  background: #eef7f1;
+  color: var(--green);
+}
+
+.status-pill.danger {
+  border-color: #e1b7af;
+  background: #fff1ee;
+  color: var(--red);
+}
+
+.mnemonic-component-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mnemonic-component-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 66px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffefa;
+}
+
+.component-glyph-button {
+  border: 0;
+  cursor: pointer;
+}
+
+.mnemonic-component-row strong,
+.mnemonic-component-row span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.mnemonic-component-row span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.prompt-details {
+  display: grid;
+  gap: 10px;
+}
+
+.prompt-details summary {
+  color: var(--teal);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.prompt-details pre {
+  overflow: auto;
+  max-height: 320px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: #202124;
+  color: #f5f2e8;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
 }
 
 .glyph-definitions-page {
@@ -1175,6 +1323,7 @@ button:disabled {
   .workspace-grid,
   .builder-layout,
   .settings-grid,
+  .mnemonic-workspace,
   .auth-layout,
   .glyph-standard-definition-row,
   .glyph-definition-row,
@@ -1221,6 +1370,13 @@ button:disabled {
     align-items: stretch;
     flex-direction: column;
   }
+
+  .mnemonic-control-panel,
+  .mnemonic-editor-panel,
+  .mnemonic-snapshot-panel {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }
 
 @media (max-width: 520px) {
@@ -1247,6 +1403,7 @@ button:disabled {
   .metric-grid,
   .filter-grid,
   .form-grid,
+  .mnemonic-input-row,
   .inline-lookup,
   .inline-preference-form {
     grid-template-columns: 1fr;

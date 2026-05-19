@@ -12,6 +12,7 @@ interface CharacterDetailPageProps {
     onToggleRaw: () => void;
     onOpenDetail: (glyph: string) => void;
     onCreateCard: (glyph?: string) => void;
+    onCreateMnemonic: (glyph?: string) => void;
     onOpenGlyphDefinitions: (glyph: string) => void;
 }
 
@@ -25,6 +26,7 @@ export function CharacterDetailPage({
     onToggleRaw,
     onOpenDetail,
     onCreateCard,
+    onCreateMnemonic,
     onOpenGlyphDefinitions,
 }: CharacterDetailPageProps) {
     return (
@@ -59,6 +61,7 @@ export function CharacterDetailPage({
                 rawVisible={rawVisible}
                 onSelectGlyph={onOpenDetail}
                 onCreateCard={onCreateCard}
+                onCreateMnemonic={onCreateMnemonic}
                 onOpenGlyphDefinitions={onOpenGlyphDefinitions}
             />
         </main>

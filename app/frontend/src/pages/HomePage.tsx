@@ -70,6 +70,7 @@ export function HomePage({ metadata, searchSummary, selectedGlyph, onNavigate, o
                 <WorkflowCard title="Explore" body="Search by Hanzi, pinyin, Unicode, stroke count, HSK level, or frequency metadata." onClick={() => onNavigate({ page: "explore" })} />
                 <WorkflowCard title="Character Detail" body="Inspect one glyph with decomposition trees, base components, reuse, and source records." onClick={() => onNavigate({ page: "detail", glyph: selectedGlyph ?? undefined })} />
                 <WorkflowCard title="Create Cards" body="Stage editable character cards with deck, tags, media, stroke order, and mnemonic slots." onClick={() => onNavigate({ page: "create" })} />
+                <WorkflowCard title="Mnemonics" body="Generate editable synthetic mnemonics from saved component meanings and prompt snapshots." onClick={() => onNavigate({ page: "mnemonics", glyph: selectedGlyph ?? undefined })} />
                 <WorkflowCard title="Preferences" body="Save radical meanings, mnemonic profile defaults, tone hints, and card enrichment choices." onClick={() => onNavigate({ page: "preferences" })} />
             </section>
         </main>
